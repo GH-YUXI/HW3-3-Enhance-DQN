@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+runs/
+lightning_logs/
+.DS_Store
+.env
+.venv/

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HW3-3 Lightning DQN Random Mode</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.6; margin: 0; color: #1f2937; background: #f8fafc; }
+    header { background: #111827; color: white; padding: 48px 24px; text-align: center; }
+    main { max-width: 960px; margin: 0 auto; padding: 32px 24px; }
+    section { background: white; margin: 20px 0; padding: 24px; border-radius: 14px; box-shadow: 0 2px 12px rgba(15, 23, 42, 0.08); }
+    code, pre { background: #f1f5f9; border-radius: 8px; }
+    pre { padding: 16px; overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+    th, td { border: 1px solid #e5e7eb; padding: 10px; text-align: left; }
+    th { background: #f9fafb; }
+    .tag { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #e0f2fe; margin: 4px; }
+  </style>
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({ startOnLoad: true });
+  </script>
+</head>
+<body>
+<header>
+  <h1>HW3-3: Enhanced DQN for Random Mode</h1>
+  <p>PyTorch Lightning conversion with training stabilization tips</p>
+</header>
+<main>
+  <section>
+    <h2>Overview</h2>
+    <p>本專案將原本的 DQN 訓練流程轉換成 PyTorch Lightning 架構，並在 random-mode Gridworld 中加入多種 training tips 來改善學習穩定性。</p>
+    <p>
+      <span class="tag">PyTorch Lightning</span>
+      <span class="tag">DQN</span>
+      <span class="tag">Random Mode</span>
+      <span class="tag">Replay Buffer</span>
+      <span class="tag">Gradient Clipping</span>
+      <span class="tag">LR Scheduling</span>
+    </p>
+  </section>
+
+  <section>
+    <h2>Training Flow</h2>
+    <div class="mermaid">
+flowchart TD
+    A[Random-mode Gridworld] --> B[Observe state]
+    B --> C[Online DQN predicts Q-values]
+    C --> D[Epsilon-greedy action selection]
+    D --> E[Environment step]
+    E --> F[Store transition in replay buffer]
+    F --> G[Sample mini-batch]
+    G --> H[Compute target with target network]
+    H --> I[Huber loss]
+    I --> J[Gradient clipping]
+    J --> K[Optimizer step]
+    K --> L[LR scheduler step]
+    L --> M[Sync target network periodically]
+    M --> B
+    </div>
+  </section>
+
+  <section>
+    <h2>Run</h2>
+    <pre><code>pip install -r requirements.txt
+python src/lightning_dqn.py --mode random --model-type dqn --total-steps 5000</code></pre>
+  </section>
+
+  <section>
+    <h2>Training Tips</h2>
+    <table>
+      <thead><tr><th>Technique</th><th>Purpose</th></tr></thead>
+      <tbody>
+        <tr><td>Experience Replay</td><td>降低連續樣本的相關性</td></tr>
+        <tr><td>Target Network</td><td>穩定 target Q-value</td></tr>
+        <tr><td>Double-DQN-style Target</td><td>降低 Q-value overestimation</td></tr>
+        <tr><td>Huber Loss</td><td>降低極端 TD error 的影響</td></tr>
+        <tr><td>Gradient Clipping</td><td>避免梯度過大造成不穩定</td></tr>
+        <tr><td>LR Scheduling</td><td>讓訓練後期更新更細緻</td></tr>
+        <tr><td>Epsilon Decay</td><td>平衡 exploration 與 exploitation</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>Target Calculation</h2>
+    <div class="mermaid">
+flowchart LR
+    S2[next_state] --> Online[Online Network]
+    Online --> A[argmax action]
+    S2 --> Target[Target Network]
+    A --> Gather[gather Q-value]
+    Target --> Gather
+    Gather --> Y[TD Target]
+    R[reward] --> Y
+    D[done flag] --> Y
+    </div>
+  </section>
+<section><h2>Manual optimization clipping note</h2><p>This project uses manual optimization, so gradient clipping is performed inside <code>training_step()</code> with <code>self.clip_gradients(...)</code>. The Trainer intentionally does not receive <code>gradient_clip_val</code>.</p></section></main>
+</body>
+</html>
