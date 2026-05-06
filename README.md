@@ -153,7 +153,7 @@ This repo also includes an optional Dueling DQN model from HW3-2.
 python src/lightning_dqn.py --model-type dueling --mode random --total-steps 5000
 ```
 
-```mermaid
+```
 flowchart TD
     State[64-dim Gridworld state] --> Feature[Shared feature layers]
     Feature --> V[Value stream: V(s)]
